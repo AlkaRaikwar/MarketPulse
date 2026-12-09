@@ -1,0 +1,1 @@
+these  10  .md files are  seperate -sepaerate  description of each  features on mmy  fulll-stack project  instead of  each features description in only singl  description.md file .
