@@ -1,0 +1,10 @@
+{
+  "name": "marketpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "B2B Sales and Marketing Intelligence Platform",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev"
+  }
+}
