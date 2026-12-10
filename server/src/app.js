@@ -5,6 +5,7 @@ import healthRoutes from './routes/health.routes.js';
 import { requestIdMiddleware } from './middleware/request-id.js';
 import { notFoundHandler } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
+import { AppError } from './utils/app-error.js';
 
 export function createApp({ clientOrigins = ['http://localhost:5173'] } = {}) {
   const app = express();
@@ -15,7 +16,7 @@ export function createApp({ clientOrigins = ['http://localhost:5173'] } = {}) {
     origin(origin, callback) {
       // Requests without Origin (health checks, server-to-server) are allowed.
       if (!origin || clientOrigins.includes(origin)) return callback(null, true);
-      return callback(new Error('Origin is not allowed by CORS'));
+      return callback(new AppError('Origin is not allowed by CORS', 403, 'CORS_ORIGIN_DENIED'));
     },
     credentials: true
   }));
