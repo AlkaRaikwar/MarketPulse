@@ -1,5 +1,9 @@
 export function errorHandler(error, req, res, _next) {
-  const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+  const statusCode = Number.isInteger(error.statusCode)
+    ? error.statusCode
+    : Number.isInteger(error.status)
+      ? error.status
+      : 500;
   const isProduction = process.env.NODE_ENV === 'production';
 
   if (statusCode >= 500) {
