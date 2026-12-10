@@ -1,74 +1,82 @@
 # MarketPulse
 > **Build. Analyze. Prioritize. Convert.**
 
-MarketPulse is an educational MERN-stack B2B sales and marketing intelligence platform inspired by account-based marketing and go-to-market workflows. It helps teams maintain target-company records, understand engagement, prioritize accounts, manage leads and campaigns, and monitor sales performance.
+MarketPulse is an educational MERN-stack B2B sales and marketing intelligence platform for target-company records, engagement insights, lead and campaign workflows, and sales analytics.
 
-## Status
-**Documentation and architecture planning.** The current repository contains frontend/backend folder scaffolding and feature task placeholders. Application code, runtime configuration, automated tests, and deployment are not yet implemented. This README describes the planned product; it does not claim the features are already working.
+## Project status
+- [x] Phase 1: project and ten-feature documentation.
+- [x] Phase 2 foundation branch: Express server bootstrap, validated environment configuration, MongoDB connection lifecycle, health endpoints, common middleware and initial User model.
+- [ ] Authentication endpoints, password hashing, JWT/session lifecycle and RBAC.
+- [ ] Remaining eight core business modules, responsive client and deployment.
 
-## End-to-end workflow
-1. Admin manages users and roles.
-2. Teams create target companies and associate contacts.
-3. Sales representatives manage leads, interactions, and follow-up tasks.
-4. A demonstration ERP website sends visitor activity events to the API.
-5. The backend processes events and updates buying-intent scores (0–100).
-6. Marketing managers create campaigns and define target audiences.
-7. Users monitor role-scoped metrics and notifications.
-8. Optional AI services summarize accounts, answer sales questions, and assist with campaign content.
+The repository is developed in phase branches. A feature is not considered complete until implementation and automated verification are present and reviewed.
+
+## Product workflow
+Admin manages users; teams create target companies and contacts; sales representatives manage leads and follow-ups; a demonstration ERP website sends activity events; the API calculates intent scores from engagement; marketing managers build target audiences; role-scoped dashboards report outcomes. AI assistance is an optional extension and must not be required for core functionality.
 
 ## Ten workstreams
-| # | Feature | Scope |
-|---|---|---|
-| 01 | Authentication and User Management | Registration/provisioning, login, logout, password security, JWT, profiles, RBAC |
-| 02 | Company and Account Management | Company CRUD, details, search, filters, sorting, pagination, archive |
-| 03 | Contact and Lead Management | Contacts, lead pipeline, assignment, notes, follow-ups, conversion |
-| 04 | Website Activity and Visitor Tracking | Demo-site events, sessions, timeline, enquiry capture |
-| 05 | Buying Intent Scoring Engine | Server-side scoring, normalization, classification, idempotency |
-| 06 | Marketing Campaign Management | Campaign lifecycle, audience criteria, target accounts, metrics |
-| 07 | Analytics Dashboard | Database-backed KPIs, charts, aggregation, role-scoped reports |
-| 08 | Task Management and Notifications | Follow-up tasks, due dates, persistent and real-time notifications |
-| 09 | Responsive UI and User Experience | Responsive neon-themed shell, accessible reusable components |
-| 10 | AI-Powered Capabilities | Optional account summaries, sales assistant, natural-language search, campaign generation |
+1. Authentication and user management.
+2. Company and account management.
+3. Contact and lead management.
+4. Website activity and visitor tracking.
+5. Buying-intent scoring.
+6. Marketing campaign management.
+7. Analytics dashboard.
+8. Task management and notifications.
+9. Responsive neon-themed UI and UX.
+10. Optional AI-powered capabilities.
 
-Features 1–8 cover the core functional modules in the supplied brief. Feature 9 captures its responsive-interface objective. Feature 10 is an optional advanced extension; the core platform must work without an AI provider or key.
+Detailed requirements, implementation guides and architecture are maintained in `docs/features/`.
 
-## Technology direction
-- Frontend: React, JavaScript, React Router, Axios/Fetch, Tailwind CSS (proposed), Recharts (proposed).
-- Backend: Node.js, Express.js, REST APIs, Mongoose, bcrypt, JWT.
-- Database: MongoDB (local development or MongoDB Atlas).
-- Realtime: Socket.IO.
-- Testing: Node.js test runner or an agreed framework, API tests, frontend tests, Postman.
-- Deployment target: Vercel (frontend), Railway (backend), MongoDB Atlas (database).
+## Technology
+- Client: React (planned).
+- API: Node.js, Express 5, Mongoose.
+- Database: MongoDB.
+- Validation: Zod.
+- Security foundation: Helmet, explicit CORS, environment validation.
+- Tests: Node.js test runner and Supertest.
+- Deployment target: Vercel (client), Railway (API), MongoDB Atlas (database).
 
-## Repository layout
+## Repository structure
 ```text
 MarketPulse/
-├── client/                 # React application
-├── server/                 # Express API and domain services
+├── client/                  # React client (planned)
+├── server/
+│   ├── src/
+│   │   ├── config/           # environment and database
+│   │   ├── constants/        # role definitions
+│   │   ├── middleware/       # request IDs and error handling
+│   │   ├── models/           # Mongoose models
+│   │   ├── routes/           # API routes
+│   │   ├── app.js
+│   │   └── server.js
+│   └── tests/
 ├── docs/
-│   ├── features/           # Description, README and architecture per feature
+│   ├── features/             # description, README and architecture per feature
 │   ├── tasks/
-│   ├── project-overview.md
-│   ├── system-architecture.md
-│   ├── database-design.md
-│   └── api-documentation.md
-├── tests/
-│   ├── client/
-│   └── server/
-└── README.md
+│   └── *.md
+└── tests/                    # cross-project tests (planned)
 ```
 
-## Documentation
-Each feature folder contains `description.md` (requirements and acceptance criteria), `README.md` (implementation guide and verification), and `architecture.md` (components, flow, data and security). See [project overview](docs/project-overview.md), [system architecture](docs/system-architecture.md), [database design](docs/database-design.md), and [API contract](docs/api-documentation.md).
+## Run the backend
+Requirements: Node.js 20+ and a reachable MongoDB instance.
 
-## Local development
-The scaffold is not yet runnable. Exact setup commands will be added when package manifests and scripts are implemented. Planned environment variables will be documented in `.env.example`; never commit real credentials, JWT secrets, database URLs, or AI keys.
+```bash
+cd server
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Security principles
-Hash passwords; validate and authorize every protected API request; keep secrets in environment variables; never trust client-supplied roles, ownership or intent scores; scope records on the server; make event ingestion idempotent; and treat AI output as untrusted.
+On Windows PowerShell, use `Copy-Item .env.example .env`. Set a valid `MONGODB_URI` and allowed frontend origins in `.env`.
 
-## Deployment plan
-Provision MongoDB Atlas, deploy the Express API to Railway, deploy React to Vercel, configure HTTPS/CORS/cookies/secrets/health checks, then run production smoke tests. Deployment is a future milestone, not a current deployment claim.
+- `GET /api/health/live`: process liveness.
+- `GET /api/health/ready`: readiness; returns 503 until MongoDB is connected.
 
-## Requirements source
-Functional scope follows the supplied **MarketPulse – AI-Powered B2B Sales & Marketing Intelligence Platform** project documentation. Unspecified decisions (tenant boundaries, registration policy, production token strategy) must be resolved explicitly before implementation.
+See [server README](server/README.md) for details.
+
+## Security and configuration
+Never commit `.env`, database credentials, JWT secrets or AI provider keys. Password hashes are never returned. Backend authorization is authoritative. Tenant/workspace design, account-creation policy and production token strategy must be finalized before the related production features are implemented.
+
+## Deployment
+Vercel, Railway and MongoDB Atlas are targets only. No production deployment is claimed.

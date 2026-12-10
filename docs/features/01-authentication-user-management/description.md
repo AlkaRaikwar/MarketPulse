@@ -8,21 +8,22 @@ Registration or admin provisioning (policy TBD), login/logout, password hashing,
 
 ## Functional requirements
 - [ ] Users authenticate before protected pages/APIs.
-- [ ] Passwords are bcrypt hashes only.
+- [x] Initial User schema supports name, normalized email, passwordHash, role and active state.
+- [ ] Passwords are hashed before persistence; plaintext is never stored.
 - [ ] Backend validates credentials and permissions on every protected request.
 - [ ] Invalid credentials return safe errors.
 - [ ] Users only access permitted resources.
 - [ ] Profile updates cannot change protected fields.
 
 ## Business and security rules
-- Normalize email and enforce uniqueness.
-- Decide production token/session strategy before launch.
-- For cookies use HttpOnly, Secure in production and suitable SameSite; consider CSRF protection.
+- Normalize email and enforce a unique database index.
+- Decide account creation and production token/session strategy before auth endpoints.
+- For cookie credentials use HttpOnly, Secure in production and suitable SameSite; consider CSRF protection.
 - If refresh tokens are used, hash at rest, rotate and revoke them.
 - Never trust browser-supplied role or ownership.
 
 ## Dependencies
-Users, DB connection, environment validation, auth services/routes, validation/error middleware, client auth state.
+Backend foundation, DB connection, environment validation, User model, auth services/routes, validation/error middleware, client auth state.
 
 ## Planned API surface
 - `POST /api/auth/register`
@@ -31,18 +32,19 @@ Users, DB connection, environment validation, auth services/routes, validation/e
 - `GET /api/auth/me`
 - `PATCH /api/users/me`
 - `PATCH /api/users/me/password`
-- `GET/POST /api/users (admin).`
+- `GET/POST /api/users` (admin-only user administration)
 
 ## Testing checklist
-- [ ] Registration and duplicate email
-- [ ] correct/incorrect login
-- [ ] missing/expired/revoked credential
-- [ ] role and resource denial
-- [ ] password change
-- [ ] safe response excludes passwordHash.
+- [x] User schema role, email normalization, passwordHash exclusion and unique index.
+- [ ] Registration and duplicate email.
+- [ ] Correct/incorrect login.
+- [ ] Missing/expired/revoked credential.
+- [ ] Role and resource denial.
+- [ ] Password change.
+- [ ] Safe response excludes passwordHash.
 
 ## Acceptance criteria
-- [ ] Valid users sign in; unauthorized calls fail; backend role/resource checks work; passwords are hashed and never returned; logout follows chosen session strategy.
+The identity model is established. Authentication, authorization, credential lifecycle and protected profile behavior remain incomplete until the tests above pass.
 
 ## Status
-**Planned — not implemented.** Update this section with implementation PRs, test evidence and release details.
+**In progress — Phase 2 foundation.** See [architecture.md](architecture.md) and [backend task](../../tasks/task-02-authentication-authorization.md).

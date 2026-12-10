@@ -1,69 +1,51 @@
 # Authentication and User Management — Architecture
 
 ## Responsibility
-Implement secure authentication and role-based authorization for Admin, Sales Manager, Sales Representative and Marketing Manager.
+Provide identity, credential verification and role/resource authorization for MarketPulse.
 
-## Scope boundary
-Registration or admin provisioning (policy TBD), login/logout, password hashing, JWT authentication, protected frontend/backend routes, role authorization, profile and password change.
+## Current implementation (Phase 2)
+- `server/src/constants/roles.js`: canonical role values from the project overview.
+- `server/src/models/user.model.js`: Mongoose User schema with normalized email, unique index, passwordHash excluded by default, JSON serialization redaction and active flag.
+- Authentication routes, password hashing, JWT issuance/verification, sessions and RBAC middleware are not implemented yet.
 
-## Component responsibilities
+## Planned component responsibilities
 
 ### Frontend
-- Feature page owns route-level composition and user interaction.
-- Shared components render forms, lists, details, filters, status/score indicators and feedback states.
-- Feature API module uses the centralized HTTP client.
-- Frontend guards improve navigation UX but never replace backend authorization.
+- Login and account-management pages call the centralized API client.
+- Auth context stores only the safe current-user representation and loading/auth state.
+- Route guards improve navigation UX; backend remains authoritative.
 
 ### Backend
-- Route declares endpoint and middleware order.
-- Controller translates HTTP input/output and calls the domain service.
-- Service enforces business rules and orchestrates persistence.
-- Mongoose model defines schema, references, timestamps and indexes.
-- Shared middleware handles authentication, authorization, validation and errors.
+- Auth routes validate input and call auth services.
+- Auth service verifies password hashes and creates/ends credentials according to the approved token policy.
+- Authentication middleware resolves the request user.
+- Authorization middleware checks role and resource scope.
+- User model persists identity and credential metadata; credential material is never returned.
 
-## Dependencies
-Users, DB connection, environment validation, auth services/routes, validation/error middleware, client auth state.
+## Current data model
+- name: required, trimmed string.
+- email: required, lowercase, trimmed, unique index.
+- passwordHash: required, select:false, removed from JSON/object serialization.
+- role: one of Admin, Sales Manager, Sales Representative, Marketing Manager.
+- isActive: boolean, defaults true.
+- timestamps: createdAt and updatedAt.
 
-## Planned API surface
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `POST /api/auth/logout`
-- `GET /api/auth/me`
-- `PATCH /api/users/me`
-- `PATCH /api/users/me/password`
-- `GET/POST /api/users (admin).`
+## Decisions required
+1. Account creation: self-registration, invitation, or admin-only provisioning.
+2. Credential transport: secure HttpOnly cookie (with CSRF strategy) or Authorization header.
+3. Access-token lifetime and whether refresh sessions are required.
+4. Sales Manager team visibility and exact resource-level permission matrix.
 
-## Request and data flow
-1. User or demo client initiates the action.
-2. React page calls its feature API module; external event sources call the API directly where appropriate.
-3. Express applies authentication where required, role/resource authorization and request validation.
-4. Controller delegates to the domain service.
-5. Service enforces invariants and reads/writes MongoDB.
-6. Controller returns a safe response.
-7. If a domain event is produced, explicitly connected services (scoring, notifications or analytics) process it.
-8. Client updates and renders loading, success, empty or error state.
-
-## Invariants
-- Normalize email and enforce uniqueness.
-- Decide production token/session strategy before launch.
-- For cookies use HttpOnly, Secure in production and suitable SameSite; consider CSRF protection.
-- If refresh tokens are used, hash at rest, rotate and revoke them.
-- Never trust browser-supplied role or ownership.
-
-## Failure handling and observability
-- Return consistent validation, authentication, authorization, not-found and conflict errors.
-- Do not expose stack traces, database internals or secrets.
-- Log correlation ID, operation, outcome and latency; redact credentials and sensitive data.
-- Make retried writes safe where duplicate processing is possible.
-- Add operational metrics before production launch.
+## Security invariants
+- Hash passwords using a suitable password-hashing algorithm before database writes.
+- Never return passwordHash or token secrets.
+- Reject inactive accounts.
+- Never trust role or ownership from request bodies.
+- Enforce authorization in backend services/routes, not only React.
+- Store secrets only in environment configuration.
 
 ## Verification
-- [ ] Registration and duplicate email
-- [ ] correct/incorrect login
-- [ ] missing/expired/revoked credential
-- [ ] role and resource denial
-- [ ] password change
-- [ ] safe response excludes passwordHash.
+See the feature description and `server/tests/app.test.js`. Authentication-specific integration tests will be added with the auth endpoints.
 
-## Status and decision log
-**Proposed architecture — not implemented.** Record implementation decisions, contract changes and PR links here. Resolve unspecified policies explicitly before finalizing related code.
+## Status
+**In progress — foundation only.** Do not treat the current User model as a completed authentication system.
