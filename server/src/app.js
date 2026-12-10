@@ -12,6 +12,7 @@ export function createApp({ clientOrigins = ['http://localhost:5173'] } = {}) {
 
   app.disable('x-powered-by');
   app.use(helmet());
+  app.use(requestIdMiddleware);
   app.use(cors({
     origin(origin, callback) {
       // Requests without Origin (health checks, server-to-server) are allowed.
@@ -22,7 +23,6 @@ export function createApp({ clientOrigins = ['http://localhost:5173'] } = {}) {
   }));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-  app.use(requestIdMiddleware);
 
   app.get('/', (_req, res) => {
     res.status(200).json({
