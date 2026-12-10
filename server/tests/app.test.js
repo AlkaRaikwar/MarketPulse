@@ -20,6 +20,12 @@ test('GET /api/health/live reports process liveness', async () => {
   assert.equal(response.body.data.status, 'alive');
 });
 
+test('GET /api/health/ready reports unavailable database as not ready', async () => {
+  const response = await request(app).get('/api/health/ready');
+  assert.equal(response.status, 503);
+  assert.equal(response.body.data.status, 'not_ready');
+});
+
 test('unknown routes return a consistent 404 response', async () => {
   const response = await request(app).get('/api/does-not-exist');
   assert.equal(response.status, 404);
@@ -28,11 +34,12 @@ test('unknown routes return a consistent 404 response', async () => {
   assert.ok(response.headers['x-request-id']);
 });
 
-test('disallowed browser origins are rejected by CORS', async () => {
+test('disallowed browser origins receive 403', async () => {
   const response = await request(app)
     .get('/')
     .set('Origin', 'https://not-allowed.example');
-  assert.equal(response.status, 500);
+  assert.equal(response.status, 403);
+  assert.equal(response.body.error.code, 'CORS_ORIGIN_DENIED');
 });
 
 test('all four documented roles are represented', () => {
